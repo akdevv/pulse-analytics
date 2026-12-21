@@ -108,7 +108,7 @@ async function createOrGetSite(token, user) {
 
   if (res.status === 200 || res.status === 201) {
     const body = await res.json();
-    return body.data.site;
+    return body.data.site ?? body.data; // API returns the site as data
   }
 
   if (res.status === 409) {
@@ -135,7 +135,7 @@ async function seed() {
   console.log(`Target: ${TARGET}\n`);
   mkdirSync(join(__dirname, "data"), { recursive: true });
 
-  const rows = ["email,password,siteId,trackingId"];
+  const rows = ["email,password,siteId,trackingId,domain"];
 
   for (const user of USERS) {
     process.stdout.write(`  ${user.email} ... `);
@@ -144,7 +144,7 @@ async function seed() {
     const token = await login(user);
     const site = await createOrGetSite(token, user);
 
-    rows.push(`${user.email},${user.password},${site.id},${site.trackingId}`);
+    rows.push(`${user.email},${user.password},${site.id},${site.trackingId},${user.domain}`);
     console.log(`ok  (siteId=${site.id}  tid=${site.trackingId})`);
   }
 
